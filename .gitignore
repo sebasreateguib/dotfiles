@@ -1,0 +1,5 @@
+.DS_Store
+*.sock
+*.log
+*.bak*
+gpui-kit.d.ts
