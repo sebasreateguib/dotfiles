@@ -1,0 +1,33 @@
+font-family = JetBrainsMono Nerd Font Mono
+theme = Rose Pine
+background-blur-radius = 40
+cursor-style = block
+shell-integration-features = no-cursor
+background-opacity = 0.75
+
+# Cursor trail (shaders de sahaj-b/ghostty-cursor-shaders)
+# custom-shader = shaders/ghostty/cursor_warp.glsl
+
+# Estela smear (cursor_smear, de linkarzu/dotfiles-latest)
+custom-shader = shaders-custom/cursor_smear.glsl
+
+# Estela tipo llama (cursor_blaze, de linkarzu/dotfiles-latest)
+# custom-shader = shaders-custom/cursor_blaze.glsl
+# custom-shader = shaders/ghostty/cursor_tail.glsl
+
+# Pestañas integradas en la cabecera (del color de la terminal)
+macos-titlebar-style = tabs
+
+# Option izquierdo actúa como Alt (evita las teclas muertas ~ ^ con alt+shift+n/i en tuios); el derecho sigue componiendo ñ y acentos
+macos-option-as-alt = left
+
+# Ghostty convierte alt+izq/der en ESC b/f y tuios nunca los recibe; se sueltan para que lleguen tal cual (zsh los enlaza en ~/.zshrc)
+keybind = alt+left=unbind
+keybind = alt+right=unbind
+
+# ctrl+shift+t manda una secuencia propia que zsh enlaza al buscador de archivos de fzf
+keybind = ctrl+shift+t=text:\x1b[84;6u
+
+# Reenviar Option+Shift+[ y ] a Neovim como Alt+h y Alt+l
+keybind = alt+shift+left_bracket=text:\x1bh
+keybind = alt+shift+right_bracket=text:\x1bl
