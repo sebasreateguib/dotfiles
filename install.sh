@@ -19,6 +19,18 @@ for tool in nvim ghostty; do
   cp -R "$here/$tool/." "$conf/$tool/"
 done
 
+# tuios: scripts del dock en ~/.config, config.toml en Application Support (junto a sus sesiones, que no se tocan)
+backup_path tuios
+mkdir -p "$conf/tuios"
+cp -R "$here/tuios/dock" "$conf/tuios/"
+tuios_dir="$HOME/Library/Application Support/tuios"
+if [ -e "$tuios_dir/config.toml" ]; then
+  mkdir -p "$backup/tuios"
+  cp "$tuios_dir/config.toml" "$backup/tuios/config.toml"
+fi
+mkdir -p "$tuios_dir"
+cp "$here/tuios/config.toml" "$tuios_dir/config.toml"
+
 # herdr-app mezcla config con estado de la app: solo se pisa lo que trae el repo
 for item in rice.json keys.json shared.json layouts themes backgrounds; do
   backup_path "herdr-app/$item"

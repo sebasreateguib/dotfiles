@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copia tu config viva de ~/.config a este repo (nada se mueve ni se borra en ~/.config).
+"""Copia tu config viva a este repo (la original no se mueve ni se borra).
 
 Uso: ./sync.py   y luego git add / commit / push.
 """
@@ -20,7 +20,7 @@ THEMES = (
 
 
 def skip(name):
-    return name in SKIP_NAMES or ".bak" in name or name.startswith("keys.json.before")
+    return name in SKIP_NAMES or ".bak" in name or ".antes-" in name or name.startswith("keys.json.before")
 
 
 def copy_file(src, dst):
@@ -64,6 +64,17 @@ def sync_ghostty():
     copy_tree(os.path.join(CONF, "ghostty", "shaders-custom"), os.path.join(dst, "shaders-custom"))
 
 
+def sync_tuios():
+    # config.toml vive en Application Support; los scripts del dock, en ~/.config/tuios
+    dst = os.path.join(HERE, "tuios")
+    fresh(dst)
+    with open(os.path.join(HOME, "Library", "Application Support", "tuios", "config.toml")) as fh:
+        text = fh.read()
+    with open(os.path.join(dst, "config.toml"), "w") as fh:
+        fh.write(text.replace(HOME, "~"))
+    copy_tree(os.path.join(CONF, "tuios", "dock"), os.path.join(dst, "dock"))
+
+
 def sync_herdr_app():
     """Solo el layout na29-islands: sus mods, sus themes, su wallpaper y lo minimo para que funcione."""
     src, dst = os.path.join(CONF, "herdr-app"), os.path.join(HERE, "herdr-app")
@@ -103,6 +114,6 @@ def sync_herdr_app():
 
 
 if __name__ == "__main__":
-    for step in (sync_nvim, sync_ghostty, sync_herdr_app):
+    for step in (sync_nvim, sync_ghostty, sync_tuios, sync_herdr_app):
         step()
         print("ok", step.__name__)
