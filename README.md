@@ -1,5 +1,7 @@
 # dotfiles
 
+![nvim startup](assets/nvim.webp)
+
 **Neovim** (LazyVim), **Ghostty**, **tuios** y **herdr-app** (layout `na29-islands`).
 
 ```
