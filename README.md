@@ -1,6 +1,6 @@
 # dotfiles
 
-Mi configuración de macOS: **Neovim** (LazyVim), **Ghostty** y **herdr-app** (layout `na29-islands`).
+**Neovim** (LazyVim), **Ghostty** y **herdr-app** (layout `na29-islands`).
 
 ```
 nvim/        -> ~/.config/nvim
@@ -15,21 +15,7 @@ herdr-app/   -> ~/.config/herdr-app
 git clone git@github.com:sebasreateguib/dotfiles.git && cd dotfiles
 ./install.sh
 ```
-
-Guarda una copia de lo que pise en `~/.config/.dotfiles-backup-<fecha>`. Después abre `nvim`
-(lazy.nvim instala los plugins) y reinicia herdr-app.
-
-Hace falta aparte: `git`, `lazygit`, `ripgrep`, `fd`, `node`, `clang`, `gh` (para el calendario del
-dashboard de nvim) y la fuente JetBrainsMono Nerd Font.
-
-## Actualizar el repo
-
-```sh
-./sync.py                        # copia ~/.config -> este repo
-git add -A && git commit && git push
-```
-
-## Qué no incluye
+## Recordatorio
 
 - **ghostty/shaders/** es un clon de otro repo. Si quieres los shaders alternativos:
   `git clone https://github.com/sahaj-b/ghostty-cursor-shaders ~/.config/ghostty/shaders`
