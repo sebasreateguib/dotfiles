@@ -9,6 +9,14 @@ HOME = os.path.expanduser("~")
 CONF = os.path.join(HOME, ".config")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKIP_NAMES = {".DS_Store", "gpui-kit.d.ts"}
+LAYOUT = "na29-islands"
+# Themes de na29-islands (los demas de ~/.config/herdr-app/themes son de Omarchy o vienen con la app).
+# Si agregas uno nuevo, ponlo aqui.
+THEMES = (
+    "catppuccin-frappe", "catppuccin-macchiato", "catppuccin-mocha", "dracula", "everforest-dark",
+    "github-dark", "gruvbox-dark", "kanagawa", "nord", "rose-pine", "rose-pine-moon", "solarized-dark",
+    "tokyo-night", "tokyo-night-storm",
+)
 
 
 def skip(name):
@@ -56,41 +64,45 @@ def sync_ghostty():
     copy_tree(os.path.join(CONF, "ghostty", "shaders-custom"), os.path.join(dst, "shaders-custom"))
 
 
-def sync_herdr():
-    dst = os.path.join(HERE, "herdr")
-    fresh(dst)
-    copy_file(os.path.join(CONF, "herdr", "config.toml"), os.path.join(dst, "config.toml"))
-
-
 def sync_herdr_app():
+    """Solo el layout na29-islands: sus mods, sus themes, su wallpaper y lo minimo para que funcione."""
     src, dst = os.path.join(CONF, "herdr-app"), os.path.join(HERE, "herdr-app")
     fresh(dst)
     bundled = json.load(open(os.path.join(src, "installed.json")))
-    # mods propios: los que no trae la app. Sin binarios (bin/) ni rutas de la maquina.
+    # mods: ni los que ya trae la app, ni los del layout Omarchy. Sin binarios (bin/) ni rutas de la maquina.
     for m in sorted(os.listdir(os.path.join(src, "mods"))):
-        if m in bundled or m.startswith("."):
+        if m in bundled or m.startswith((".", "omarchy-")):
             continue
         drop = ("config.json",) if m == "gitview" else ()
         copy_tree(os.path.join(src, "mods", m), os.path.join(dst, "mods", m), drop_dirs=("bin",), drop_files=drop)
-    for d in ("layouts", "themes"):
-        for f in sorted(os.listdir(os.path.join(src, d))):
-            p = os.path.join(src, d, f)
-            if os.path.isfile(p) and not skip(f) and not f.startswith("."):
-                copy_file(p, os.path.join(dst, d, f))
-    for f in ("rice.json", "settings.json", "keys.json"):
-        copy_file(os.path.join(src, f), os.path.join(dst, f))
+    copy_file(os.path.join(src, "layouts", LAYOUT + ".json"), os.path.join(dst, "layouts", LAYOUT + ".json"))
+    for t in THEMES:
+        copy_file(os.path.join(src, "themes", t + ".json"), os.path.join(dst, "themes", t + ".json"))
+    # rice.json: wallpaper y aspecto que leen los mods
+    copy_file(os.path.join(src, "rice.json"), os.path.join(dst, "rice.json"))
+    # keys.json: sin los atajos propios de otros layouts
+    keys = json.load(open(os.path.join(src, "keys.json")))
+    keys = {k: v for k, v in keys.items() if not k.startswith("layout:") or k == "layout:" + LAYOUT}
+    with open(os.path.join(dst, "keys.json"), "w") as fh:
+        json.dump(keys, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
     # shared.json: solo el layout y su aspecto, sin ids ni rutas de tus workspaces
     shared = json.load(open(os.path.join(src, "shared.json")))
     keep = ("layout", "workspace.panels", "sidebar.width", "sidebar.collapsed", "rice")
+    shared = {k: shared[k] for k in keep if k in shared}
+    shared["layout"] = LAYOUT
     with open(os.path.join(dst, "shared.json"), "w") as fh:
-        json.dump({k: shared[k] for k in keep if k in shared}, fh, indent=2)
-    # fondo que usa rice.json
-    bg = json.load(open(os.path.join(src, "rice.json"))).get("background.image")
-    if bg and os.path.isfile(os.path.join(src, bg)):
-        copy_file(os.path.join(src, bg), os.path.join(dst, bg))
+        json.dump(shared, fh, indent=2)
+    # wallpaper: el que usa el layout y el que tenga puesto rice.json (normalmente el mismo)
+    layout_bg = json.load(open(os.path.join(src, "layouts", LAYOUT + ".json"))).get("background")
+    layout_bg = layout_bg.get("image") if isinstance(layout_bg, dict) else None
+    rice_bg = json.load(open(os.path.join(src, "rice.json"))).get("background.image")
+    for bg in {layout_bg, rice_bg} - {None}:
+        if os.path.isfile(os.path.join(src, bg)):
+            copy_file(os.path.join(src, bg), os.path.join(dst, bg))
 
 
 if __name__ == "__main__":
-    for step in (sync_nvim, sync_ghostty, sync_herdr, sync_herdr_app):
+    for step in (sync_nvim, sync_ghostty, sync_herdr_app):
         step()
         print("ok", step.__name__)

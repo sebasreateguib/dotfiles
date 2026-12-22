@@ -12,15 +12,15 @@ backup_path() { # $1 = ruta relativa a ~/.config
   fi
 }
 
-# nvim, ghostty y herdr: se copian enteros
-for tool in nvim ghostty herdr; do
+# nvim y ghostty: se copian enteros
+for tool in nvim ghostty; do
   backup_path "$tool"
   mkdir -p "$conf/$tool"
   cp -R "$here/$tool/." "$conf/$tool/"
 done
 
 # herdr-app mezcla config con estado de la app: solo se pisa lo que trae el repo
-for item in rice.json settings.json keys.json shared.json layouts themes backgrounds; do
+for item in rice.json keys.json shared.json layouts themes backgrounds; do
   backup_path "herdr-app/$item"
 done
 mkdir -p "$conf/herdr-app"

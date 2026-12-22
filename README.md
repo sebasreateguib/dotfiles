@@ -5,7 +5,6 @@
 ```
 nvim/        -> ~/.config/nvim
 ghostty/     -> ~/.config/ghostty
-herdr/       -> ~/.config/herdr
 herdr-app/   -> ~/.config/herdr-app
 ```
 
@@ -22,4 +21,5 @@ git clone git@github.com:sebasreateguib/dotfiles.git && cd dotfiles
 - **herdr-app/mods/gitview/bin/herdr-gitview**: binario del mod `gitview`. Sin él, el botón Git no
   funciona hasta que lo reinstales. Tampoco `gitview/config.json` (rutas de la máquina).
 - Los `gpui-kit.d.ts` (tipos para el editor), estado de sesión, logs, sockets y telemetría.
-- Los mods de herdr-app que trae la app; solo van los mods propios o instalados aparte.
+- De herdr-app solo va lo de `na29-islands`: su layout, mods, themes y wallpaper, más `rice.json`, `keys.json` y
+  `shared.json`, que hacen falta para que funcione. Fuera quedan el layout Omarchy y lo que ya trae la app.
