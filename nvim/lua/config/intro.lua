@@ -3,8 +3,6 @@
 -- Cualquier tecla la salta. :Hexrain la repite.
 
 local FRAME_MS = 30
-local PRELUDE_BLOCKS = 3
-local PRELUDE_PAUSE_FRAMES = 7 -- 210 ms entre bloques
 local RAIN_FRAMES = 22 -- ~0.7 s de lluvia
 local FORM_FRAMES = 30 -- ~0.9 s de gotas formando el logo
 local HEX_FRAMES = 10 -- ~0.3 s con el logo completo en hex
@@ -137,7 +135,6 @@ local function play()
   local bytes = math.max(2, math.floor((width - 12) * 2 / 7))
   bytes = bytes - bytes % 2
   local per_frame = math.max(1, math.ceil(height / 20))
-  local prelude_rows = math.max(1, math.floor(height / (PRELUDE_BLOCKS + 1)))
 
   -- ventana flotante encima de todo, desde la fila `row` hasta abajo
   local function open_float(row)
@@ -169,7 +166,6 @@ local function play()
 
   local timer = assert(vim.uv.new_timer())
   local frame, offset, done = 0, 0, false
-  local prelude_frame = 0
 
   local function finish()
     if done then
@@ -313,16 +309,6 @@ local function play()
   end
 
   local function step()
-    if prelude_frame < PRELUDE_BLOCKS * PRELUDE_PAUSE_FRAMES then
-      if prelude_frame % PRELUDE_PAUSE_FRAMES == 0 then
-        scroll(prelude_rows)
-        render(0, 0, 0)
-      end
-      prelude_frame = prelude_frame + 1
-      return
-    end
-
-    frame = frame + 1
     local formed = RAIN_FRAMES + FORM_FRAMES
     local printing = formed + HEX_FRAMES
     local print_frames = math.max(0, bottom - top + 1) * PRINT_ROW_FRAMES
@@ -371,6 +357,7 @@ local function play()
       if not vim.api.nvim_win_is_valid(win) then
         return finish()
       end
+      frame = frame + 1
       local ok, err = pcall(step)
       if not ok then
         finish()
